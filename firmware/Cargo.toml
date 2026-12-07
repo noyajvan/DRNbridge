@@ -1,0 +1,41 @@
+[package]
+name = "drnbridge-firmware"
+description = "DRNbridge ESP32-S3 MAVLink 2 bridge"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+build = "build.rs"
+
+# This crate is deliberately its own workspace so that the root `cargo test`
+# never tries to resolve `esp-idf-svc` (which only builds for Xtensa).
+[workspace]
+
+[package.metadata.esp-idf-sys]
+# microlink (below) requires ESP-IDF >= 6.0: its WireGuard and DERP code uses 6.x
+# lwIP and mbedTLS APIs. The board was on v5.5.5 before the tailnet transport.
+esp_idf_version = "v6.0.3"
+
+# C shim over microlink. microlink itself comes from the ESP Component Registry
+# (fugo101/microlink, MIT).
+[[package.metadata.esp-idf-sys.extra_components]]
+component_dirs = ["components/dbridge_net"]
+remote_component = { name = "fugo101/microlink", version = "3.2.0" }
+
+[dependencies]
+drnbridge-core = { path = "../crates/drnbridge-core" }
+esp-idf-svc = "0.53"
+esp-idf-hal = "0.47"
+esp-idf-sys = "0.38"
+anyhow = "1"
+log = "0.4"
+embedded-svc = { version = "0.29", features = ["alloc"] }
+
+[build-dependencies]
+embuild = { version = "0.33", features = ["espidf"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

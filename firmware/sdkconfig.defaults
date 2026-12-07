@@ -1,0 +1,47 @@
+# sdkconfig.defaults for drnbridge-firmware (ESP32-S3-DevKitC-1, 4 MB flash)
+#
+# Mirrors firmware/platformio.ini:
+#   board_upload.flash_size = 4MB
+#   board_build.arduino.memory_type = dio_qspi
+#   -DARDUINO_USB_CDC_ON_BOOT=1   -> USB Serial/JTAG console
+#
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_QUAD=y
+
+# USB Serial/JTAG console (the Rust firmware reads the console from it).
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_UART_DEFAULT=n
+
+# CPU: the C++ firmware dropped the clock to 80 MHz in setup(). The tailnet
+# transport needs the opposite: microlink runs WireGuard (ChaCha20-Poly1305) and
+# the Tailscale control plane in software, and at 80 MHz that is the bottleneck
+# rather than the radio.
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+
+# microlink keeps its own sockets for the control plane, DERP and the data
+# socket, on top of the bridge's UDP socket and the Wi-Fi setup server.
+CONFIG_LWIP_MAX_SOCKETS=16
+
+# microlink's Noise handshake needs ChaCha20-Poly1305 (WireGuard). ESP-IDF 6 has
+# no separate POLY1305/HKDF switches.
+CONFIG_MBEDTLS_CHACHA20_C=y
+CONFIG_MBEDTLS_CHACHAPOLY_C=y
+
+# PSRAM: microlink keeps its large tailnet buffers there.
+CONFIG_SPIRAM_USE_MALLOC=y
+# Default is 512 KB; a 2-node tailnet needs far less.
+CONFIG_ML_H2_BUFFER_SIZE_KB=64
+CONFIG_ML_MAX_PEERS=8
+
+# The IDF default of 3584 bytes is not enough for `main` here: `Platform`,
+# `Bridge` and the 2 KiB bridge buffers in `pump_gcs`/`pump_fc` all live on this
+# task's stack, and with the default the firmware reboots with
+# "A stack overflow in task main has been detected" right after startup.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+
+# Wi-Fi station + SoftAP: the setup mode (APSTA) raises its own AP with the
+# config page, so SoftAP must be compiled in (see docs/WIFI-SETUP.md).
+CONFIG_ESP_WIFI_SOFTAP_SUPPORT=y

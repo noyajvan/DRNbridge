@@ -1,0 +1,53 @@
+# Rust / Cargo
+/target
+**/target
+Cargo.lock.bak
+*.rs.bk
+
+# ESP-IDF build artefacts (very large - never commit)
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/build/
+firmware/.embuild/
+firmware/partitions.bin
+firmware/bootloader.bin
+firmware/*.elf
+firmware/*.bin
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Secrets - never commit any of these. The repository has a public remote, so
+# anything committed here is effectively published, and a value removed in a later
+# commit still lives in the history.
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*_credentials*
+*secret*
+secrets/
+mp_connect.*
+*.local
+
+# Relay runtime state (written on the VPS, never source)
+firmware/scripts/gate
+firmware/scripts/drone_attempt
+firmware/scripts/token
+
+# Local board configuration dumps (setup, MAC, tailnet name/IP)
+notes/
+docs/controllers/
